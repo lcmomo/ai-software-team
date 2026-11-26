@@ -2,6 +2,7 @@ import hashlib
 from io import BytesIO
 import json
 import os
+import platform
 from pathlib import Path
 import shutil
 import subprocess
@@ -49,9 +50,10 @@ class InstallerIntegrationTest(unittest.TestCase):
         bin_dir = self.root / "synthetic bin"
         bin_dir.mkdir()
         codex = bin_dir / ("codex.cmd" if os.name == "nt" else "codex")
-        launcher = b"@echo codex-cli 0.169.1\r\n" if os.name == "nt" else b"#!/bin/sh\necho codex-cli 0.169.1\n"
+        launcher = b"@echo codex-cli 0.172.0\r\n" if os.name == "nt" else b"#!/bin/sh\necho codex-cli 0.172.0\n"
         codex.write_bytes(launcher)
         codex.chmod(0o700)
+        self.env.pop("AI_TEAM_CODEX", None)
         self.env["PATH"] = str(bin_dir) + os.pathsep + self.env.get("PATH", "")
         self.markers = {
             self.engine / "config.toml": "# synthetic provider and MCP settings\n",
@@ -97,6 +99,53 @@ class InstallerIntegrationTest(unittest.TestCase):
     def assert_engine_markers(self):
         for path, contents in self.markers.items():
             self.assertEqual(contents, path.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "requires Linux Codex CLI diagnostics")
+    def test_codex_diagnostics_enforce_version_and_executable_selection(self):
+        chosen = self.root / "explicit codex"
+        chosen.write_bytes(
+            b"#!/bin/sh\nprintf marker > \"$CODEX_HOME/version-probe-marker\"\n"
+            b"echo codex-cli 0.172.0\n"
+        )
+        chosen.chmod(0o700)
+        alias = self.root / "explicit alias"
+        alias.symlink_to(chosen)
+        env = self.env | {"AI_TEAM_CODEX": str(alias)}
+        before = self.snapshot()
+        doctor = self.invoke("doctor", env=env)
+        diagnostic = next(check for check in doctor["checks"] if check["id"] == "codex")
+        self.assertEqual(("PASS", "0.172.0", "AI_TEAM_CODEX", str(chosen)),
+                         tuple(diagnostic[key] for key in ("status", "version", "source", "executable")))
+        self.assertEqual(("Linux", platform.machine()), (doctor["platform"], doctor["architecture"]))
+        self.assertEqual("preview", self.invoke("install", "--dry-run", env=env)["status"])
+        self.assertEqual(before, self.snapshot())
+
+        cases = (
+            ("missing", None, "", 0o700, {"PATH": ""}),
+            ("invalid_path", "relative", "", 0o700, {}),
+            ("unavailable", str(self.root / "missing codex"), "", 0o700, {}),
+            ("not_executable", str(chosen), "#!/bin/sh\nexit 0\n", 0o600, {}),
+            ("version_mismatch", str(chosen), "#!/bin/sh\necho codex-cli 0.171.0\n", 0o700, {}),
+            ("invalid_output", str(chosen), "#!/bin/sh\necho bad-version\n", 0o700, {}),
+            ("invalid_output", str(chosen), "#!/bin/sh\necho codex-cli synthetic-marker\n", 0o700, {}),
+            ("nonzero_exit", str(chosen), "#!/bin/sh\nexit 42\n", 0o700, {}),
+            ("launch_failed", str(chosen), "not an executable format\n", 0o700, {}),
+            ("unavailable", str(chosen), "#!/no-such-test-interpreter\n", 0o700, {}),
+        )
+        for reason, selected, script, permissions, overrides in cases:
+            with self.subTest(reason=reason, selected=selected):
+                chosen.chmod(0o700)
+                chosen.write_text(script, encoding="utf-8")
+                chosen.chmod(permissions)
+                env = self.env | overrides
+                if selected is not None:
+                    env["AI_TEAM_CODEX"] = selected
+                before = self.snapshot()
+                doctor = self.invoke("doctor", expected=3, env=env)
+                diagnostic = next(check for check in doctor["checks"] if check["id"] == "codex")
+                self.assertEqual(("BLOCKED", reason), (diagnostic["status"], diagnostic["reason"]))
+                self.invoke("install", "--dry-run", expected=3, env=env)
+                self.assertEqual(before, self.snapshot())
 
     def test_install_and_uninstall_are_idempotent(self):
         before = self.snapshot()

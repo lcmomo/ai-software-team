@@ -1,15 +1,17 @@
-# AI Software Team 1.0
+# AI Software Team 1.0.0
 
-面向个人开发者和小型研发团队的 AI Agent 协作框架，以 Codex 为首个执行引擎。当前仓库提供团队安装、项目管理及知识提取与人工晋升。 [版本](VERSION) · [安装指南](INSTALL.md) · [项目接入指南](PROJECT-GUIDE.md) · [知识管理指南](KNOWLEDGE-GUIDE.md)
+提供本地配置、Agent 和 Skill 文件部署、项目接入与诊断、安装和卸载。AI Software Team 1.0.0 首发支持 Ubuntu 22.04.3 LTS x86_64、CPython 3.11.18。其他系统、发行版、架构及 Python 组合超出首发范围。Codex 会话的发现、枚举、读取、恢复和调用均延期。
+
+[版本](VERSION) · [安装指南](INSTALL.md) · [项目接入指南](PROJECT-GUIDE.md)
 
 团队能力由本仓库维护，个人偏好和项目注册信息保存在本机，每个项目独立维护规则、任务和知识。 [架构总览](docs/architecture/OVERVIEW.md)
 
 ## 设计原则
 
-- 一个主控入口（Codex 主会话）+ 四个专业 Subagent。
+- 一个主控入口和四种角色定义。
 - 主控负责接收需求、拆解、派工、汇总和向用户申请审批。
 - 产品、架构、研发、测试四个角色职责隔离。
-- 子 Agent 沿用主会话的 Provider、MCP 和实际工具授权，角色配置定义工作职责。
+- 角色配置定义工作职责。实际工具权限由 Codex 环境控制。
 - 任何高风险操作都必须由用户明确确认。
 - 按只读调研、需求确认、方案批准、实现和独立验收推进。 [团队工作流](workflows/README.md)
 
@@ -39,39 +41,7 @@ python -B scripts/build_bundle_manifest.py
 
 ## 快速开始
 
-先确认 Python 和 Codex CLI 可用，再从团队仓库根目录运行。示例使用位于仓库旁边的虚构项目 `sample-project`。请先准备该目录，或换成你明确选定的项目目录。分别查看安装和初始化的预演结果，核对后再执行对应的写入命令。若命令返回需确认的计划，按 [安装指南](INSTALL.md) 或 [项目接入指南](PROJECT-GUIDE.md) 使用相同选项和对应的计划 ID。
-
-### Windows
-
-在 PowerShell 中执行。
-
-```powershell
-$project = '../sample-project'
-.\installer\ai-team.ps1 doctor
-.\installer\ai-team.ps1 install --dry-run
-.\installer\ai-team.ps1 install
-.\installer\ai-team.ps1 init --project $project --dry-run
-.\installer\ai-team.ps1 init --project $project
-.\installer\ai-team.ps1 doctor --project $project
-```
-
-### macOS / Linux
-
-使用 POSIX Shell 执行。
-
-```sh
-project='../sample-project'
-sh installer/ai-team doctor
-sh installer/ai-team install --dry-run
-sh installer/ai-team install
-sh installer/ai-team init --project "$project" --dry-run
-sh installer/ai-team init --project "$project"
-sh installer/ai-team doctor --project "$project"
-```
-
-安装器部署四个 Agent 和五个 Skills。项目初始化保留已有规则，当根目录的 `AGENTS.md` 和 `AGENTS.override.md` 均不存在时，根据 [通用项目模板](templates/PROJECT_AGENTS.md) 生成使用相对引用的根规则。安装和项目诊断完成后，可从项目根打开新的 Codex 会话，按 [团队工作流](workflows/README.md) 提交任务。
-
-`doctor` 核对本机配置及文件状态。角色和 Skill 的运行时发现与实际调用需要在合成项目中单独验证。 [运行时验证方案](docs/PHASE-6-ACCEPTANCE.md)
+Linux 首装需要来自可信发行来源的 Codex CLI 0.172.0（Linux x86_64 musl）。账户 doctor 运行其版本探针。默认从 PATH 查找，或设置 AI_TEAM_CODEX 为绝对可执行路径。显式路径无效时停止，不回退到 PATH。从可信 ZIP 的解包根按 [安装指南](INSTALL.md) 校验并完成安装。按 [项目接入指南](PROJECT-GUIDE.md) 预演、确认和诊断项目。
 
 ## 模型
 

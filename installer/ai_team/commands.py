@@ -1,11 +1,13 @@
 """Read-only diagnostics and deterministic planning for local mutations."""
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 import platform
 import re
 import shutil
 import subprocess
+import tempfile
 import tomllib
 import uuid
 
@@ -133,16 +135,64 @@ def check_duplicate_names(paths, baseline):
                     raise files.Blocked(f"Skill name also appears in {item}")
 
 
-def codex_version():
-    executable = shutil.which("codex")
+SUPPORTED_LINUX_CODEX = "0.172.0"
+
+
+def codex_check():
+    explicit = os.environ.get("AI_TEAM_CODEX")
+    source = "AI_TEAM_CODEX" if explicit is not None else "PATH"
+    diagnostic = {"id": "codex", "status": "BLOCKED", "source": source}
+
+    def blocked(reason, detail):
+        return {**diagnostic, "reason": reason, "detail": detail}
+
+    if explicit is not None and not Path(explicit).is_absolute():
+        return blocked("invalid_path", "AI_TEAM_CODEX must be an absolute executable path.")
+    executable = explicit if explicit is not None else shutil.which("codex")
     if not executable:
-        return None
+        return blocked("missing", "Codex executable was not found on PATH.")
     try:
-        result = subprocess.run([executable, "--version"], capture_output=True, timeout=10, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    version = re.fullmatch(rb"codex(?:-cli)? ([0-9A-Za-z.+-]+)\s*", result.stdout)
-    return version[1].decode("ascii") if result.returncode == 0 and version else None
+        path = Path(executable).resolve(strict=True)
+        if not path.is_file() or not os.access(path, os.X_OK):
+            return blocked("not_executable", "The selected Codex path is not an executable file.")
+    except (OSError, RuntimeError, ValueError):
+        return blocked("unavailable", "The selected Codex executable could not be resolved.")
+
+    diagnostic["executable"] = str(path)
+    try:
+        # Codex can create startup cache directories even for --version.
+        with tempfile.TemporaryDirectory(prefix="ai-team-codex-version-") as temporary:
+            probe_env = {
+                key: os.environ[key]
+                for key in ("PATH", "PATHEXT", "SystemRoot", "SYSTEMROOT", "WINDIR", "COMSPEC", "LANG", "LC_ALL")
+                if key in os.environ
+            }
+            probe_env.update(dict.fromkeys(
+                ("HOME", "USERPROFILE", "CODEX_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
+                 "XDG_CACHE_HOME", "TMPDIR", "TMP", "TEMP"), temporary,
+            ))
+            result = subprocess.run(
+                [str(path), "--version"], cwd=temporary, env=probe_env,
+                stdin=subprocess.DEVNULL, capture_output=True, timeout=10, check=False,
+            )
+    except subprocess.TimeoutExpired:
+        return blocked("timeout", "Codex CLI --version timed out after 10 seconds.")
+    except FileNotFoundError:
+        return blocked("unavailable", "Codex CLI or a required interpreter was unavailable at launch.")
+    except OSError:
+        return blocked("launch_failed", "Codex CLI could not be executed.")
+    if result.returncode != 0:
+        return blocked("nonzero_exit", f"Codex CLI --version exited with code {result.returncode}.")
+    match = re.fullmatch(rb"codex(?:-cli)? ([0-9A-Za-z.+-]{1,80})\s*", result.stdout)
+    if not match:
+        return blocked("invalid_output", "Codex CLI returned an unrecognized version response.")
+    version = match[1].decode("ascii")
+    if not bundle.SEMVER.fullmatch(version):
+        return blocked("invalid_output", "Codex CLI returned an unrecognized version response.")
+    diagnostic["version"] = version
+    if platform.system() == "Linux" and version != SUPPORTED_LINUX_CODEX:
+        return blocked("version_mismatch", f"Expected Codex CLI {SUPPORTED_LINUX_CODEX} on Linux. Found {version}.")
+    return {**diagnostic, "status": "PASS", "detail": f"Codex CLI {version}."}
 
 
 def build_plan(args, paths):
@@ -169,8 +219,10 @@ def build_plan(args, paths):
     if getattr(args, "rollback", False):
         return rollback_plan(paths, raw, old_record, old_entries, current, before_bundle)
 
-    if manifest is None and not codex_version():
-        raise files.Blocked("Codex executable could not be verified on PATH. Run doctor for details.")
+    if manifest is None:
+        codex = codex_check()
+        if codex["status"] != "PASS":
+            raise files.Blocked(codex["detail"] + " Run doctor for details.")
     version, after_bundle, assets = bundle.load_bundle(args.source)
     if manifest:
         old_version = manifest["teamVersion"]
@@ -300,6 +352,7 @@ def check(check_id, status, detail):
 
 def inspect_install(args, paths, report):
     report["platform"] = platform.system()
+    report["architecture"] = platform.machine()
     raw, manifest = active(paths)
     entries = asset_entries(manifest)
     pending = files.read(transaction.pending_path(paths)) is not None
@@ -335,11 +388,7 @@ def inspect_install(args, paths, report):
 
 def diagnose(args, paths, report, raw, manifest):
     report["checks"].append(check("python", "PASS", f"Python {platform.python_version()}."))
-    version = codex_version()
-    report["checks"].append(check(
-        "codex", "PASS" if version else "BLOCKED",
-        f"Codex CLI {version}." if version else "Codex CLI could not be verified on PATH.",
-    ))
+    report["checks"].append(codex_check())
     profile = config.profile(files.read(paths.personal / "profile.json"))
     local_identity = identity(paths)
     report["checks"].append(check("profile", "PASS", "Personal configuration structure is valid."))

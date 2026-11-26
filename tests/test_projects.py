@@ -28,10 +28,10 @@ class ProjectIntegrationTest(unittest.TestCase):
         bin_dir.mkdir()
         if os.name == "nt":
             codex = bin_dir / "codex.cmd"
-            codex.write_bytes(b"@echo codex-cli 0.169.1\r\n")
+            codex.write_bytes(b"@echo codex-cli 0.172.0\r\n")
         else:
             codex = bin_dir / "codex"
-            codex.write_bytes(b"#!/bin/sh\nprintf 'codex-cli 0.169.1\\n'\n")
+            codex.write_bytes(b"#!/bin/sh\nprintf 'codex-cli 0.172.0\\n'\n")
             codex.chmod(0o700)
         self.env = os.environ | {
             "HOME": str(self.home),
@@ -39,6 +39,7 @@ class ProjectIntegrationTest(unittest.TestCase):
             "CODEX_HOME": str(self.home / ".codex"),
             "PATH": str(bin_dir) + os.pathsep + os.environ.get("PATH", ""),
         }
+        self.env.pop("AI_TEAM_CODEX", None)
         self.invoke("install")
 
     def invoke(self, *arguments, cwd=None, expected=0):

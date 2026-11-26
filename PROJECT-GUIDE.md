@@ -4,15 +4,16 @@
 
 ## 初始化、诊断和列表
 
-接受独立 Git worktree 根目录或非 Git 项目目录。下面使用 PowerShell，macOS/Linux 将命令入口替换为 `sh installer/ai-team`。
+接受独立 Git worktree 根目录或非 Git 项目目录。AI Software Team 1.0.0 首发支持 Ubuntu 22.04.3 LTS x86_64、CPython 3.11.18。其他系统、发行版、架构及 Python 组合超出首发范围。
 
-```powershell
-$project = Read-Host '项目目录'
-.\installer\ai-team.ps1 init --project $project --dry-run
-.\installer\ai-team.ps1 init --project $project
-.\installer\ai-team.ps1 doctor --project $project
-.\installer\ai-team.ps1 list --verbose
+```sh
+sh ./installer/ai-team init --project "$PROJECT" --dry-run --json
+sh ./installer/ai-team init --project "$PROJECT" --apply "$INIT_PLAN" --json
+sh ./installer/ai-team doctor --project "$PROJECT" --json
+sh ./installer/ai-team list --verbose --json
 ```
+
+将 PROJECT 设置为项目根目录，将 INIT_PLAN 替换为预演返回的计划 ID。Codex 会话的发现、枚举、读取、恢复和调用均延期。
 
 - 初始化生成 `.ai-team/project.json` 和项目上下文目录，并将一个持久项目 UUID 注册到本机。重复初始化保持原项目和记录。不同目录中的同名项目有各自的 UUID。
 - 技术栈结果是从项目清单、锁文件和构建配置推断的线索，保存在 `stack`。例如检测到 `go.mod` 会记录 Go 证据。工具不会运行构建命令。若移植到另一台机器，可在对应项目根重新注册。

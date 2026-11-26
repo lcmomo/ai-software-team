@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "projectId": "3b7ac5e8-c2d1-40e7-815d-1215329c8a7e",
+  "transactionId": "7056d488-df3e-4671-91bb-474be03d13d3",
+  "rule": {
+    "owner": "external",
+    "path": "AGENTS.md",
+    "originalSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "appliedSha256": null,
+    "backupId": null
+  }
+}

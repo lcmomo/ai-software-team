@@ -1,0 +1,37 @@
+# Secrets and local runtime state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+.local/
+.codex-log/
+*.log
+
+# AI Software Team personal and generated state
+/.ai-team/
+/knowledge/personal/
+/knowledge/projects/*
+!/knowledge/projects/README.md
+/config/bundle.lock.json
+/security/github-publication-audit.md
+/security/github-publication-remediation-p0.md
+__pycache__/
+*.py[cod]
+
+# Local Codex config, credentials and session state
+auth.json
+/.codex/config.toml
+/.codex/sessions/
+/.codex/archived_sessions/
+/.codex/history.jsonl
+/.codex/log/
+/.codex/logs/
+/.codex/*.sqlite*
+
+# Personal machine artifacts
+.DS_Store
+Thumbs.db

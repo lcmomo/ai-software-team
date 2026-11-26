@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "engine": "codex",
+  "roles": {
+    "product_manager": ".codex/agents/product-manager.toml",
+    "architect": ".codex/agents/architect.toml",
+    "developer": ".codex/agents/developer.toml",
+    "qa_engineer": ".codex/agents/qa-engineer.toml"
+  },
+  "skills": [
+    "requirement-analysis",
+    "architecture-design",
+    "code-development",
+    "code-review",
+    "test-acceptance"
+  ]
+}

@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+installer_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+python=${AI_TEAM_PYTHON:-python3}
+if ! "$python" -c 'import sys; sys.exit(sys.version_info < (3, 11))' >/dev/null 2>&1; then
+    echo "ai-team requires Python 3.11+ (set AI_TEAM_PYTHON to its executable)." >&2
+    exit 3
+fi
+exec "$python" -B "$installer_dir/ai_team" "$@"

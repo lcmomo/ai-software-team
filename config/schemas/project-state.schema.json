@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "projectId": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "transactionId": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "enum": [
+            "external",
+            "created",
+            "integrated"
+          ]
+        },
+        "path": {
+          "enum": ["AGENTS.md", "AGENTS.override.md"]
+        },
+        "originalSha256": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "appliedSha256": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "backupId": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "owner",
+        "path",
+        "originalSha256",
+        "appliedSha256",
+        "backupId"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "owner": {
+                "const": "external"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "appliedSha256": {
+                "type": "null"
+              },
+              "backupId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "owner": {
+                "const": "created"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "const": "AGENTS.md"
+              },
+              "originalSha256": {
+                "type": "null"
+              },
+              "appliedSha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              },
+              "backupId": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "owner": {
+                "const": "integrated"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "path": {
+                "const": "AGENTS.md"
+              },
+              "originalSha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              },
+              "appliedSha256": {
+                "$ref": "common.schema.json#/$defs/sha256"
+              },
+              "backupId": {
+                "$ref": "common.schema.json#/$defs/uuid"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "transactionId",
+    "rule"
+  ],
+  "additionalProperties": false
+}

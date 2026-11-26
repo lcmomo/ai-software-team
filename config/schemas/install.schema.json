@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "teamVersion": {
+      "$ref": "common.schema.json#/$defs/teamVersion"
+    },
+    "transactionId": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "roots": {
+      "type": "object",
+      "properties": {
+        "codexAgents": {
+          "$ref": "common.schema.json#/$defs/absolutePath"
+        },
+        "userSkills": {
+          "$ref": "common.schema.json#/$defs/absolutePath"
+        },
+        "runtime": {
+          "$ref": "common.schema.json#/$defs/absolutePath"
+        }
+      },
+      "required": [
+        "codexAgents",
+        "userSkills",
+        "runtime"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rootId": {
+            "enum": [
+              "codexAgents",
+              "userSkills",
+              "runtime"
+            ]
+          },
+          "path": {
+            "$ref": "common.schema.json#/$defs/relativePath"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          },
+          "owner": {
+            "enum": [
+              "owned",
+              "adopted",
+              "external"
+            ]
+          },
+          "originalBackupId": {
+            "$ref": "common.schema.json#/$defs/uuid"
+          },
+          "originalSha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        },
+        "required": [
+          "rootId",
+          "path",
+          "sha256",
+          "owner"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "owner": {
+              "const": "adopted"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "originalBackupId",
+            "originalSha256"
+          ]
+        },
+        "else": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "originalBackupId"
+                ]
+              },
+              {
+                "required": [
+                  "originalSha256"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "teamVersion",
+    "transactionId",
+    "roots",
+    "files"
+  ],
+  "additionalProperties": false
+}

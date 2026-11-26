@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "agentOverrides": {
+    "architect": {
+      "model": null,
+      "instructionsAppend": "方案中列出最小回滚步骤。"
+    }
+  },
+  "enginePreferences": {
+    "providerLabel": "example",
+    "mcpServiceLabels": ["docs"]
+  },
+  "technicalPreferences": {
+    "stack": ["Python"],
+    "coding": ["先检查项目现有规则。"]
+  }
+}

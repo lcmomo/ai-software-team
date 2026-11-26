@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "engine": {
+      "const": "codex"
+    },
+    "roles": {
+      "type": "object",
+      "properties": {
+        "product_manager": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            {
+              "pattern": "^\\.codex/agents/[^/]+\\.toml$"
+            }
+          ]
+        },
+        "architect": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            {
+              "pattern": "^\\.codex/agents/[^/]+\\.toml$"
+            }
+          ]
+        },
+        "developer": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            {
+              "pattern": "^\\.codex/agents/[^/]+\\.toml$"
+            }
+          ]
+        },
+        "qa_engineer": {
+          "allOf": [
+            {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            {
+              "pattern": "^\\.codex/agents/[^/]+\\.toml$"
+            }
+          ]
+        }
+      },
+      "required": [
+        "product_manager",
+        "architect",
+        "developer",
+        "qa_engineer"
+      ],
+      "additionalProperties": false
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "requirement-analysis",
+          "architecture-design",
+          "code-development",
+          "code-review",
+          "test-acceptance"
+        ]
+      },
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "engine",
+    "roles",
+    "skills"
+  ],
+  "additionalProperties": false
+}

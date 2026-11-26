@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "teamVersion": "1.0.0",
+  "transactionId": "f6683925-1ea1-47a0-9955-1c108d9a6005",
+  "roots": {
+    "codexAgents": "/example/user/.codex/agents",
+    "userSkills": "/example/user/.agents/skills",
+    "runtime": "/example/user/.ai-team/runtime"
+  },
+  "files": [
+    {
+      "rootId": "codexAgents",
+      "path": "architect.toml",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "owner": "owned"
+    }
+  ]
+}

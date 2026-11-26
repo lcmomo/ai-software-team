@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "$ref": "common.schema.json#/$defs/uuid"
+          },
+          "root": {
+            "$ref": "common.schema.json#/$defs/absolutePath"
+          },
+          "displayName": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "registeredAt": {
+            "$ref": "common.schema.json#/$defs/utcTime"
+          }
+        },
+        "required": [
+          "projectId",
+          "root",
+          "displayName",
+          "registeredAt"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projects"
+  ],
+  "additionalProperties": false
+}

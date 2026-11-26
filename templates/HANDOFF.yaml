@@ -1,0 +1,16 @@
+task_id: "TASK-YYYYMMDD-001"
+project: "{PROJECT_ID}"
+from: "project_manager"
+to: "architect"
+status: "ready"
+objective: ""
+inputs: []
+deliverables: []
+facts: []
+assumptions: []
+decisions: []
+open_questions: []
+risks: []
+evidence: []
+next_action: ""
+approval_required: false

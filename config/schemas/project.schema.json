@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "projectId": {
+      "$ref": "common.schema.json#/$defs/uuid"
+    },
+    "displayName": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "initializedAt": {
+      "$ref": "common.schema.json#/$defs/utcTime"
+    },
+    "teamVersion": {
+      "$ref": "common.schema.json#/$defs/teamVersion"
+    },
+    "ruleMode": {
+      "enum": [
+        "generated",
+        "existing",
+        "integrated"
+      ]
+    },
+    "stack": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "common.schema.json#/$defs/label"
+          },
+          "root": {
+            "anyOf": [
+              {
+                "const": "."
+              },
+              {
+                "$ref": "common.schema.json#/$defs/relativePath"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/relativePath"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "kind",
+          "root",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "displayName",
+    "initializedAt",
+    "teamVersion",
+    "ruleMode",
+    "stack"
+  ],
+  "additionalProperties": false
+}

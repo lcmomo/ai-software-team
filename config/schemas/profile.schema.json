@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "$ref": "common.schema.json#/$defs/schemaVersion"
+    },
+    "defaultModel": {
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "agentOverrides": {
+      "type": "object",
+      "properties": {
+        "product_manager": {
+          "$ref": "#/$defs/agentOverride"
+        },
+        "architect": {
+          "$ref": "#/$defs/agentOverride"
+        },
+        "developer": {
+          "$ref": "#/$defs/agentOverride"
+        },
+        "qa_engineer": {
+          "$ref": "#/$defs/agentOverride"
+        }
+      },
+      "additionalProperties": false
+    },
+    "enginePreferences": {
+      "type": "object",
+      "properties": {
+        "providerLabel": {
+          "$ref": "common.schema.json#/$defs/label"
+        },
+        "mcpServiceLabels": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/label"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "technicalPreferences": {
+      "type": "object",
+      "properties": {
+        "stack": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
+        },
+        "coding": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/text"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "agentOverride": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instructionsAppend": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
